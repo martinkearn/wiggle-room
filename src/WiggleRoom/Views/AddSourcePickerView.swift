@@ -10,9 +10,8 @@ import SwiftData
 /// Starling leads to token entry (`AddSourceView`); Apple Health leads to an
 /// authorisation request (`AddHealthSourceView`) and is offered only on
 /// iOS/iPadOS, and only while no Health source exists yet — it is the device
-/// owner's own Health store, so a second one would mean nothing. Tesla is
-/// listed but only shows a "Coming soon" screen until its OAuth setup (§5.4)
-/// exists.
+/// owner's own Health store, so a second one would mean nothing. Tesla leads
+/// to MyTeslaMate token entry (`AddTeslaSourceView`).
 struct AddSourcePickerView: View {
     #if os(iOS)
     @Environment(\.modelContext) private var modelContext
@@ -41,7 +40,7 @@ struct AddSourcePickerView: View {
                 }
                 #endif
                 NavigationLink {
-                    TeslaComingSoonView()
+                    AddTeslaSourceView()
                 } label: {
                     SettingsLabel(title: "Tesla", symbol: "bolt.car.fill", colorIndex: 5)
                 }
@@ -50,9 +49,9 @@ struct AddSourcePickerView: View {
                     .font(WiggleRoomFont.headline(15, weight: 650))
             } footer: {
                 #if os(iOS)
-                Text("Apple Health supplies your latest weight to a Weight loss tracker. Starling supplies account balances.")
+                Text("Apple Health supplies your latest weight to a Weight loss tracker. Starling supplies account balances. Tesla supplies your car\u{2019}s mileage.")
                 #else
-                Text("Starling supplies account balances.")
+                Text("Starling supplies account balances. Tesla supplies your car\u{2019}s mileage.")
                 #endif
             }
         }
@@ -66,18 +65,6 @@ struct AddSourcePickerView: View {
             hasHealthSource = ((try? modelContext.fetchCount(descriptor)) ?? 0) > 0
         }
         #endif
-    }
-}
-
-struct TeslaComingSoonView: View {
-    var body: some View {
-        WiggleEmptyState(
-            symbol: "bolt.car.fill",
-            title: "Tesla — Coming Soon",
-            message: "Tesla support isn't available yet."
-        )
-        .navigationTitle("Tesla")
-        .inlineNavigationBarIfAvailable()
     }
 }
 

@@ -9,8 +9,8 @@ import SwiftData
 /// Add Source (§5.2/§5.3): Starling personal-access-token entry. Validates
 /// the token by actually listing accounts before saving anything — a bad or
 /// expired token is never silently stored as though it were a working
-/// connection. Tesla's OAuth-based setup (§5.4) isn't built yet, so Starling
-/// is the only option offered here for now.
+/// connection. Apple Health and Tesla have their own screens
+/// (`AddHealthSourceView`, `AddTeslaSourceView`).
 ///
 /// Doubles as the **reconnect** flow when given `existingSource`: re-enters
 /// a token for an existing `ConnectedSource` in place, rather than

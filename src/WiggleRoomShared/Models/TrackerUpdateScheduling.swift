@@ -58,10 +58,11 @@ enum TrackerUpdateScheduling {
         /// Starling, and any other source whose value can move at any
         /// moment: the time-of-day bands above, plus burst detection.
         case transactional
-        /// Apple Health: once per local day, at or after `hour`. Most people
-        /// weigh themselves in the morning, so one evening read catches the
-        /// day's weight without polling around the clock in the hope of
-        /// finding it.
+        /// Apple Health and Tesla: once per local day, at or after `hour`.
+        /// Most people weigh themselves in the morning and drive during the
+        /// day, so one evening read catches the day's figure without polling
+        /// around the clock in the hope of finding it. For Tesla that also
+        /// keeps paid MyTeslaMate requests to a handful a month.
         case dailyEvening(hour: Int)
     }
 
@@ -69,9 +70,14 @@ enum TrackerUpdateScheduling {
     /// a morning weigh-in, early enough not to be tomorrow's reading.
     static let healthKitPollHour = 20
 
+    /// The evening hour a Tesla odometer is read at — after most of the
+    /// day's driving.
+    static let teslaPollHour = 21
+
     static func pollPolicy(forProviderId providerId: String?) -> SourcePollPolicy {
         switch providerId {
         case "healthkit": .dailyEvening(hour: healthKitPollHour)
+        case "tesla": .dailyEvening(hour: teslaPollHour)
         default: .transactional
         }
     }

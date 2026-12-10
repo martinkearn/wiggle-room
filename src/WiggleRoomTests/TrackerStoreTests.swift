@@ -205,7 +205,7 @@ final class TrackerStoreTests: XCTestCase {
     func testProvider_forUnknownProviderId_returnsNil() {
         let container = makeInMemoryModelContainer()
         let context = container.mainContext
-        let unknownSource = ConnectedSource(providerId: "tesla", displayName: "My Tesla")
+        let unknownSource = ConnectedSource(providerId: "example-unbuilt", displayName: "Somewhere Else")
         context.insert(unknownSource)
         let store = TrackerStore(modelContext: context)
         let id = UUID()
