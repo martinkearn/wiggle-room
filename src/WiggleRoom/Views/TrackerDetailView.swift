@@ -664,6 +664,20 @@ struct TrackerDetailView: View {
             return "Update paused — daily request limit reached. Resumes at \(resetsAt.formatted(Self.retryTimeFormatter))."
         case StarlingAPIError.network:
             return "Couldn't reach Starling — check your connection."
+        case TeslaProviderError.notConnected:
+            return "Not connected — add your MyTeslaMate token in Settings."
+        case TeslaAPIError.invalidToken:
+            return "MyTeslaMate token expired — paste a new one in Settings."
+        case TeslaAPIError.vehicleAsleep:
+            return "Car is asleep — mileage will update when it next wakes."
+        case TeslaAPIError.noData:
+            return "Tesla has no mileage for this car yet — will try again later."
+        case TeslaAPIError.outOfCredits:
+            return "Update paused — top up your MyTeslaMate credits."
+        case TeslaAPIError.rateLimited:
+            return "Update paused — Tesla needs a breather."
+        case TeslaAPIError.network:
+            return "Couldn't reach Tesla — check your connection."
         default:
             return "Couldn't update the balance — will try again soon."
         }

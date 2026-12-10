@@ -251,6 +251,8 @@ struct ConnectedSourcesView: View {
     private func editor(for source: ConnectedSource) -> some View {
         if source.providerId == "healthkit" {
             AddHealthSourceView(existingSource: source)
+        } else if source.providerId == "tesla" {
+            AddTeslaSourceView(existingSource: source)
         } else {
             AddSourceView(existingSource: source)
         }
@@ -343,6 +345,7 @@ private struct SourceEditorCard: View {
     /// update loop. See `AddSourceView.otherSourceNames` for the full
     /// explanation and the iOS crash it caused.
     @State private var otherSourceNames: [String] = []
+    @State private var isShowingTeslaSignIn = false
 
     init(source: ConnectedSource, onRemove: @escaping () -> Void) {
         self.source = source
@@ -436,6 +439,8 @@ private struct SourceEditorCard: View {
 
             if isHealthKit {
                 healthSourceNote
+            } else if source.providerId == "tesla" {
+                Button("Change Token\u{2026}") { isShowingTeslaSignIn = true }
             } else {
                 tokenEditor
             }
@@ -447,6 +452,10 @@ private struct SourceEditorCard: View {
         }
         .padding(14)
         .background(.quinary, in: WobblyCard.shape(0, scale: 0.7))
+        .sheet(isPresented: $isShowingTeslaSignIn) {
+            NavigationStack { AddTeslaSourceView(existingSource: source) }
+                .frame(minWidth: 460, minHeight: 520)
+        }
         .task {
             loadOtherSourceNames()
             await refreshStarlingCooldown()
@@ -606,6 +615,7 @@ private struct NewSourceCard: View {
 
     private enum Kind: String, CaseIterable { case starling = "Starling", tesla = "Tesla" }
     @State private var kind = Kind.starling
+    @State private var isShowingTeslaSetup = false
     @State private var displayName = "My Starling Account"
     @State private var token = ""
     @State private var isConnecting = false
@@ -645,11 +655,13 @@ private struct NewSourceCard: View {
             .labelsHidden()
 
             if kind == .tesla {
-                Text("Tesla — Coming soon")
+                Text("Reads your car\u{2019}s mileage through a MyTeslaMate API token.")
                     .foregroundStyle(.secondary)
                 HStack {
                     Spacer()
                     Button("Cancel") { onCancel() }
+                    Button("Set Up Tesla\u{2026}") { isShowingTeslaSetup = true }
+                        .keyboardShortcut(.defaultAction)
                 }
             } else {
             TextField("Name", text: $displayName)
@@ -700,6 +712,10 @@ private struct NewSourceCard: View {
         .padding(14)
         .background(.quinary, in: WobblyCard.shape(0, scale: 0.7))
         .task { loadOtherSourceNames() }
+        .sheet(isPresented: $isShowingTeslaSetup, onDismiss: onCancel) {
+            NavigationStack { AddTeslaSourceView() }
+                .frame(minWidth: 460, minHeight: 520)
+        }
     }
 
     private func connect() async {

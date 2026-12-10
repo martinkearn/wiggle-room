@@ -34,8 +34,8 @@ private struct TrackerSummary {
 /// Settings → Connected Sources (§5.2), or "Add New Source…", a shortcut
 /// into the same add-a-source flow Settings uses (`AddSourceView`) — handy
 /// mid-way through creating a tracker rather than backing out to Settings
-/// first. Only Starling is implemented as a real provider so far (§5.3);
-/// Tesla (§5.4) isn't built yet.
+/// first. Each provider declares which tracker types it can back, so only
+/// fitting sources are listed (Tesla only for Mileage, for example).
 ///
 /// Manual Entry is a fixed, single choice, not something the user can add
 /// more of — each tracker that uses it simply gets its own dedicated manual
