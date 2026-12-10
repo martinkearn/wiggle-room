@@ -73,8 +73,9 @@ final class TrackerUpdateSchedulingTests: XCTestCase {
         )
     }
 
-    func testPollPolicy_healthKitIsDailyInTheEvening_everythingElseIsTransactional() {
+    func testPollPolicy_healthKitAndTeslaAreDailyInTheEvening_everythingElseIsTransactional() {
         XCTAssertEqual(TrackerUpdateScheduling.pollPolicy(forProviderId: "healthkit"), .dailyEvening(hour: 20))
+        XCTAssertEqual(TrackerUpdateScheduling.pollPolicy(forProviderId: "tesla"), .dailyEvening(hour: 21))
         XCTAssertEqual(TrackerUpdateScheduling.pollPolicy(forProviderId: "starling"), .transactional)
         XCTAssertEqual(TrackerUpdateScheduling.pollPolicy(forProviderId: "manual"), .transactional)
         XCTAssertEqual(TrackerUpdateScheduling.pollPolicy(forProviderId: nil), .transactional)

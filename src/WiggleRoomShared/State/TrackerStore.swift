@@ -276,6 +276,8 @@ final class TrackerStore {
             return StarlingProvider(connection: source)
         case "healthkit":
             return HealthKitProvider()
+        case "tesla":
+            return TeslaProvider(connection: source)
         default:
             return nil
         }
@@ -350,16 +352,16 @@ final class TrackerStore {
         return true
     }
 
-    /// Reads any tracker whose source is polled once a day from this device
-    /// itself — Apple Health today — when its daily slot has passed and
-    /// nothing has claimed it yet.
+    /// Reads any tracker whose source is polled once a day — Apple Health and
+    /// Tesla — when its daily slot has passed and nothing has claimed it yet.
     ///
     /// Called when the app becomes active, because `BGAppRefreshTask` is
     /// opportunistic and may not fire at all: without this, the evening read
-    /// simply wouldn't happen on a day iOS never woke the app. It is the same
-    /// cheap local read either way — no network, no rate limit, no
-    /// permission prompt (a query made without authorisation just returns
-    /// nothing).
+    /// simply wouldn't happen on a day iOS never woke the app. Either way it
+    /// is cheap: Health is a local read that can't raise a permission prompt
+    /// (a query made without authorisation just returns nothing), and Tesla
+    /// is one MyTeslaMate request, a fraction of a penny, that never wakes
+    /// the car.
     ///
     /// Records `lastAutoFetchAttempt` like the background path does, so the
     /// two never double up on one day's slot. The tracker-open and
