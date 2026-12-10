@@ -7,7 +7,7 @@ The app runs on iPhone and iPad with iOS 26.5 or later, Mac with macOS 26.5 or l
 ## Features
 
 - Seven tracker types: Spending Money, Spending Credit, Saving Money, Mileage, Weight loss, and plain Rising and Falling Numbers
-- Manual readings, optional Starling Bank balance integration, and Apple Health weight readings on iPhone and iPad
+- Manual readings, optional Starling Bank balance integration, Apple Health weight readings on iPhone and iPad, and Tesla mileage through MyTeslaMate
 - Pace, target, and projected-final calculations, with a traffic-light status that knows whether higher or lower is better
 - Reading history and trend charts, with month, week and three-day zoom centred on today
 - iOS and macOS apps, Apple Watch companion app, widgets, complications, Live Activities, Siri Shortcuts, and Spotlight integration
@@ -22,6 +22,7 @@ The app runs on iPhone and iPad with iOS 26.5 or later, Mac with macOS 26.5 or l
 - Apple Developer Program membership for CloudKit on physical devices and TestFlight distribution
 - An optional Starling personal access token to use the Starling provider
 - The HealthKit capability on the App ID for iOS builds that use Apple Health
+- An optional MyTeslaMate API token to use the Tesla provider (see [`docs/tesla-setup.md`](docs/tesla-setup.md))
 
 ## Getting started
 
@@ -88,6 +89,7 @@ The concise product and architecture specification is in [`docs/wiggleroom-build
 
 - User data is stored locally with SwiftData and synced through the user's private CloudKit database.
 - Starling requests go directly from the app to Starling over HTTPS.
+- Tesla requests go from the app to MyTeslaMate's Fleet API proxy over HTTPS, only read vehicle data, and never wake or command the car.
 - Apple Health is read-only and limited to body mass. Health data is never sent anywhere, and Health readings are stored alongside every other reading in the user's own private CloudKit database.
 - The project contains no API credentials. Test credentials are synthetic.
 - Do not include real balances, account identifiers, tokens, screenshots, or other personal data in issues, tests, documentation, or commits.

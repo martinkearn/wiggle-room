@@ -150,7 +150,7 @@ Values are clamped where needed for presentation, but stored readings remain unc
 
 ## 4. Sources
 
-`SourceProvider` isolates provider-specific behavior from tracker calculations and UI. Each provider declares the tracker types it can back, so the relationship lives with the provider rather than being hard-coded per type: Starling supplies the two account-balance money types, Apple Health supplies Weight loss, Manual Entry suits them all, and a future vehicle source would declare its own. Spending Credit is deliberately outside Starling's set: Starling reports an amount held rather than an amount owed, so a synced balance would travel the wrong way against a credit limit. Add Tracker filters its source list through that declaration once a type is chosen.
+`SourceProvider` isolates provider-specific behavior from tracker calculations and UI. Each provider declares the tracker types it can back, so the relationship lives with the provider rather than being hard-coded per type: Starling supplies the two account-balance money types, Apple Health supplies Weight loss, Tesla supplies Mileage, and Manual Entry suits them all. Spending Credit is deliberately outside Starling's set: Starling reports an amount held rather than an amount owed, so a synced balance would travel the wrong way against a credit limit. Add Tracker filters its source list through that declaration once a type is chosen.
 
 ### Manual Entry
 
@@ -178,7 +178,19 @@ HealthKit is unavailable on macOS. It exists on iOS, iPadOS, watchOS, Mac Cataly
 
 A tracker's unit is editable after creation, so the unit can't be encoded into `sourceTargetId` the way Starling encodes an account and Space — it travels with each request on `SourceTarget.unit` instead, and the provider reads body mass in kilograms or pounds accordingly. Values are rounded at the unit's own precision before anything compares or stores them, since Health holds a weight as a double and an unrounded 84.6 kg would otherwise register as a change on every poll.
 
-Additional providers should conform to `SourceProvider` and remain isolated from the core tracker model. `SourceProvider` also declares the word a provider uses for one of its targets ("Account" for a bank, "Measurement" for Health), and whether it can be read on the device running right now.
+### Tesla
+
+The Tesla provider reads one vehicle's odometer and backs Mileage trackers only. It goes through MyTeslaMate (`https://api.myteslamate.com`), a pay-as-you-go proxy that forwards Tesla Fleet API paths with one bearer token. The owner signs in with Tesla on MyTeslaMate's site and pastes the token into Wiggle Room, so there is no Tesla developer app, domain, public key or OAuth refresh to manage. Setup steps are in [`tesla-setup.md`](tesla-setup.md).
+
+Like a Starling token, the MyTeslaMate token is stored on `ConnectedSource.credentialToken` and syncs through the owner's private CloudKit database. Add Source validates it by listing the account's vehicles and saves only if at least one comes back.
+
+A target is a vehicle, identified by its VIN. Reads try `vehicle_data_cached`, which Tesla documents as working while the car sleeps. If the proxy doesn't serve that path, the provider falls back to `vehicle_data?endpoints=vehicle_state` and remembers that for the rest of the process. A sleeping car answers that with 408, which is reported calmly and retried at the next poll. The wake-up command is never sent. The odometer arrives in miles, is converted for a kilometre tracker on `SourceTarget.unit`, rounded at the unit's precision, and dated by the vehicle's own timestamp. Reads of the same car within a minute share one request.
+
+MyTeslaMate bills credits per request to the owner's account, a fraction of a penny per read. A rejected token, an empty credit balance and a sleeping car each have their own message on the tracker.
+
+On macOS, Add Source and the source card open the same token screen in a sheet.
+
+Additional providers should conform to `SourceProvider` and remain isolated from the core tracker model. `SourceProvider` also declares the word a provider uses for one of its targets ("Account" for a bank, "Measurement" for Health, "Vehicle" for Tesla), and whether it can be read on the device running right now.
 
 ### Safeguards
 
@@ -388,8 +400,8 @@ Where the answer is no, the tracker is a read-only view: it displays exactly as 
 ## 8. Background work
 
 - Background refresh is opportunistic and must never be the only way data is updated.
-- Polling cadence follows the provider behind each tracker. A bank balance can move at any moment, so Starling keeps its time-of-day bands and burst detection. A weight moves once a day, so Apple Health is read once per local day at 20:00 — late enough to have caught a morning weigh-in — with burst detection deliberately not applied.
-- A daily source is also read when the app becomes active and its slot has passed, because a background wake-up may never come. That read is local, costs nothing, and cannot raise a permission prompt.
+- Polling cadence follows the provider behind each tracker. A bank balance can move at any moment, so Starling keeps its time-of-day bands and burst detection. A weight moves once a day, so Apple Health is read once per local day at 20:00 — late enough to have caught a morning weigh-in — with burst detection deliberately not applied. A Tesla odometer is read once per local day at 21:00, after most of the day's driving, which also keeps paid MyTeslaMate requests low.
+- A daily source is also read when the app becomes active and its slot has passed, because a background wake-up may never come. A Health read is local, costs nothing, and cannot raise a permission prompt; a Tesla read is one MyTeslaMate request that never wakes the car.
 - Provider calls respect request budgets and server cooldowns.
 - Multiple trackers targeting the same provider value reuse short-lived cached results where possible.
 - Widget timelines reload after relevant local or CloudKit changes.
@@ -470,7 +482,7 @@ Before distribution:
 3. Verify an iOS archive and a macOS archive.
 4. Confirm embedded extensions use the parent's build number.
 5. If a SwiftData model changed, update `cloudkit/schema.ckdb` and deploy the CloudKit schema to Production (see CloudKit schema).
-6. Test manual entry and Starling failure states without real credentials in source or fixtures.
+6. Test manual entry, Starling and Tesla failure states without real credentials in source or fixtures.
 7. Test Apple Health with synthetic weight samples: a first connection, refused access (which must stay quiet rather than erroring), and a Mac or watch showing the read-only view.
 8. Test CloudKit sync using fictional tracker names and values, and confirm the CloudKit Sync screen reports successful downloads and uploads.
 9. Confirm widgets and watch surfaces handle an empty or delayed local store.
@@ -481,4 +493,5 @@ Before distribution:
 - Payment initiation
 - Transaction-level banking history or categorisation
 - Additional connected providers until implemented deliberately
+- Tesla commands, waking the car, Fleet Telemetry streaming, and connecting to Tesla directly without MyTeslaMate
 - visionOS and Mac Catalyst
